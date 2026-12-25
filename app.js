@@ -96,7 +96,7 @@
 
     // Restore joined state if visitor already signed up
     if (localStorage.getItem(storageKey) && statusEl) {
-      statusEl.textContent = `✓ You're on the ${appName} list—we'll email you at launch.`;
+      statusEl.textContent = `✓ You're on the ${appName} list—I'll email you at launch.`;
       statusEl.classList.add('is-success');
     }
 
@@ -139,7 +139,7 @@
         localStorage.setItem(storageKey, email);
         input.value = '';
         submitBtn.textContent = 'Joined ✓';
-        statusEl.textContent = `✓ You're on the ${appName} list! We'll send one note when it launches.`;
+        statusEl.textContent = `✓ You're on the ${appName} list! I'll send one note when it launches.`;
         statusEl.className = 'waitlist-status is-success';
       } catch {
         submitBtn.disabled = false;
@@ -147,7 +147,7 @@
         statusEl.innerHTML =
           `Couldn't reach the signup service—email <a href="mailto:hello@paisleyhouse.studio?subject=${encodeURIComponent(
             appName + ' Launch Waitlist'
-          )}&body=${encodeURIComponent('Please notify me when ' + appName + ' launches! Email: ' + email)}">hello@paisleyhouse.studio</a> and we'll add you.`;
+          )}&body=${encodeURIComponent('Please notify me when ' + appName + ' launches! Email: ' + email)}">hello@paisleyhouse.studio</a> and I'll add you.`;
         statusEl.className = 'waitlist-status is-error';
       }
     });
