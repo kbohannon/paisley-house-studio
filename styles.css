@@ -558,9 +558,36 @@ img, svg {
   background: var(--surface-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 28px;
+  overflow: hidden;
   box-shadow: var(--shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.app-preview {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.app-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.45s ease;
+}
+
+.app-card:hover .app-preview img {
+  transform: scale(1.03);
+}
+
+.app-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 24px 26px 26px;
 }
 
 .app-card:hover {
@@ -599,13 +626,23 @@ img, svg {
 }
 
 .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   color: var(--ink-muted);
   background: var(--bg);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .tag-live {
@@ -615,11 +652,30 @@ img, svg {
   font-weight: 500;
 }
 
-.tag-soon {
+.tag-live .status-dot {
+  background: var(--accent-sage);
+}
+
+.tag-beta {
+  background: var(--accent-plum-soft);
+  border-color: transparent;
+  color: var(--accent-plum);
+  font-weight: 500;
+}
+
+.tag-beta .status-dot {
+  background: var(--accent-plum);
+}
+
+.tag-dev {
   background: var(--accent-gold-soft);
   border-color: transparent;
   color: var(--accent-gold);
   font-weight: 500;
+}
+
+.tag-dev .status-dot {
+  background: var(--accent-gold);
 }
 
 .app-card h3 {
@@ -682,6 +738,72 @@ img, svg {
   color: var(--ink-subtle);
 }
 
+/* Inline Waitlist Capture */
+.waitlist-box {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.waitlist-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.waitlist-form {
+  display: flex;
+  gap: 8px;
+}
+
+.waitlist-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.waitlist-input::placeholder {
+  color: var(--ink-subtle);
+}
+
+.waitlist-input:focus {
+  border-color: var(--accent-terracotta);
+  box-shadow: 0 0 0 3px var(--accent-terracotta-soft);
+}
+
+.waitlist-status {
+  margin: 8px 0 0;
+  min-height: 18px;
+  font-size: 0.8rem;
+  color: var(--ink-subtle);
+}
+
+.waitlist-status.is-success {
+  color: var(--accent-sage);
+  font-weight: 600;
+}
+
+.waitlist-status.is-error {
+  color: var(--accent-terracotta);
+}
+
+.waitlist-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
 /* ==========================================================================
    Philosophy Pillars
    ========================================================================== */
@@ -741,6 +863,55 @@ img, svg {
   margin: 0 0 16px;
   color: var(--ink-muted);
   font-size: 1rem;
+}
+
+.founder-signature {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.founder-sig-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.founder-sig-role {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-subtle);
+  margin-top: 2px;
+}
+
+.about-aside {
+  display: grid;
+  gap: 20px;
+}
+
+.founder-desk-card {
+  margin: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-md);
+}
+
+.founder-desk-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.founder-desk-card figcaption {
+  padding: 11px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-subtle);
+  border-top: 1px solid var(--border);
 }
 
 .studio-facts {
@@ -830,15 +1001,28 @@ img, svg {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px;
+  padding: 10px 14px;
   border-radius: var(--radius-md);
   background: var(--bg);
   border: 1px solid var(--border-strong);
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   color: var(--ink);
   width: 100%;
   justify-content: space-between;
+}
+
+.email-pill-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.email-pill-label {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-subtle);
 }
 
 .copy-btn {
