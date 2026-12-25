@@ -83,4 +83,73 @@
       }, 1800);
     });
   });
+
+  // Inline App Launch Waitlists (FormSubmit AJAX -> hello@paisleyhouse.studio)
+  const WAITLIST_ENDPOINT = 'https://formsubmit.co/ajax/hello@paisleyhouse.studio';
+
+  document.querySelectorAll('[data-waitlist-form]').forEach((form) => {
+    const appName = form.getAttribute('data-waitlist-form') || 'Paisley House Studio';
+    const input = form.querySelector('input[type="email"]');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const statusEl = form.parentElement.querySelector('[data-waitlist-status]');
+    const storageKey = 'phs-waitlist-' + appName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+    // Restore joined state if visitor already signed up
+    if (localStorage.getItem(storageKey) && statusEl) {
+      statusEl.textContent = `✓ You're on the ${appName} list—we'll email you at launch.`;
+      statusEl.classList.add('is-success');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!input || !submitBtn || !statusEl) return;
+
+      const email = input.value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        statusEl.textContent = 'Please enter a valid email address.';
+        statusEl.className = 'waitlist-status is-error';
+        input.focus();
+        return;
+      }
+
+      const originalLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Joining…';
+      statusEl.textContent = '';
+      statusEl.className = 'waitlist-status';
+
+      try {
+        const res = await fetch(WAITLIST_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            email,
+            app: appName,
+            source: window.location.href,
+            _subject: `Paisley House Studio Waitlist — ${appName}`,
+            _template: 'table',
+          }),
+        });
+
+        if (!res.ok) throw new Error('Request failed');
+
+        localStorage.setItem(storageKey, email);
+        input.value = '';
+        submitBtn.textContent = 'Joined ✓';
+        statusEl.textContent = `✓ You're on the ${appName} list! We'll send one note when it launches.`;
+        statusEl.className = 'waitlist-status is-success';
+      } catch {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+        statusEl.innerHTML =
+          `Couldn't reach the signup service—email <a href="mailto:hello@paisleyhouse.studio?subject=${encodeURIComponent(
+            appName + ' Launch Waitlist'
+          )}&body=${encodeURIComponent('Please notify me when ' + appName + ' launches! Email: ' + email)}">hello@paisleyhouse.studio</a> and we'll add you.`;
+        statusEl.className = 'waitlist-status is-error';
+      }
+    });
+  });
 })();
