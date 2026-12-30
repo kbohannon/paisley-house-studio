@@ -84,8 +84,9 @@
     });
   });
 
-  // Inline App Launch Waitlists (FormSubmit AJAX -> hello@paisleyhouse.studio)
-  const WAITLIST_ENDPOINT = 'https://formsubmit.co/ajax/hello@paisleyhouse.studio';
+  // Inline App Launch Waitlists (Supabase public.studio_waitlist — insert-only RLS)
+  const WAITLIST_ENDPOINT = 'https://yhxeeakfwmndvpnjmwrz.supabase.co/rest/v1/studio_waitlist';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_W5Vsw5sDqTy5vuwrjSicsA_7u5sUXPm';
 
   document.querySelectorAll('[data-waitlist-form]').forEach((form) => {
     const appName = form.getAttribute('data-waitlist-form') || 'Paisley House Studio';
@@ -104,7 +105,7 @@
       e.preventDefault();
       if (!input || !submitBtn || !statusEl) return;
 
-      const email = input.value.trim();
+      const email = input.value.trim().toLowerCase();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         statusEl.textContent = 'Please enter a valid email address.';
         statusEl.className = 'waitlist-status is-error';
@@ -123,18 +124,18 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Accept: 'application/json',
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Prefer: 'return=minimal',
           },
           body: JSON.stringify({
             email,
-            app: appName,
-            source: window.location.href,
-            _subject: `Paisley House Studio Waitlist — ${appName}`,
-            _template: 'table',
+            app_name: appName,
+            source_url: window.location.href.slice(0, 500),
           }),
         });
 
-        if (!res.ok) throw new Error('Request failed');
+        // 201 Created = new signup; 409 Conflict = already on list for this app
+        if (!res.ok && res.status !== 409) throw new Error('Request failed');
 
         localStorage.setItem(storageKey, email);
         input.value = '';
